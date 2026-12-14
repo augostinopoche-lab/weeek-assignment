@@ -1,0 +1,137 @@
+# B) API REFERENCE ENTRY
+
+
+ 1. Overview
+
+The Create a New Task API allows an authenticated user to add a new task to an existing project management application.
+
+The user can provide a task title, description, assignee, due date, and priority level. After successful submission, the system saves the task and returns its details.
+
+ 2. HTTP Method and Endpoint
+
+- **HTTP Method:** POST
+- **Endpoint Path:** `/api/v1/projects/{projectId}/tasks`
+- **Purpose:** Create a new task inside a specified project.
+
+ 3. Request Parameters
+
+ A. Path Parameter
+
+| Parameter | Data Type | Required | Description |
+|---|---|---|---|
+| projectId | UUID (string) | Yes | Unique ID of the project where the task will be created. |
+
+#### B. Query Parameters
+
+No query parameters are required for this endpoint.
+
+#### C. Request Body Parameters
+
+| Parameter | Data Type | Required | Description |
+|---|---|---|---|
+| title | String | Yes | Name or title of the task. |
+| description | String | No | Additional information about the task. |
+| assigneeId | UUID (string) | Yes | Unique ID of the user assigned to the task. |
+| dueDate | String (ISO 8601 date) | Yes | Date when the task should be completed. |
+| priority | String (enum) | Yes | Priority level of the task: low, medium, or high. |
+
+### 4. Required Request Headers
+
+| Header | Required | Description |
+|---|---|---|
+| Authorization | Yes | Contains the user's access token for authentication. |
+| Content-Type | Yes | Specifies that the request body is JSON (`application/json`). |
+| Accept | No | Specifies that the client expects a JSON response. |
+
+Example:
+
+`Authorization: Bearer YOUR_ACCESS_TOKEN`
+
+`Content-Type: application/json`
+
+`Accept: application/json`
+
+### 5. Example Request Body (JSON)
+
+The following example shows how to create a new task:
+
+```json
+{
+  "title": "Complete Technical Writing Assignment",
+  "description": "Prepare and submit the technical writing exercises.",
+  "assigneeId": "550e8400-e29b-41d4-a716-446655440000",
+  "dueDate": "2026-12-20",
+  "priority": "high"
+}
+```
+
+### 6. Possible HTTP Response Codes
+
+| HTTP Code | Response | Explanation |
+|---|---|---|
+| 201 | Created | The task was successfully created. |
+| 400 | Bad Request | The request contains invalid JSON or missing/incorrectly formatted fields. |
+| 401 | Unauthorized | The user is not authenticated or the access token is invalid or expired. |
+| 403 | Forbidden | The authenticated user does not have permission to create tasks in the project. |
+| 404 | Not Found | The specified project or assignee does not exist. |
+| 409 | Conflict | The task cannot be created because of a project conflict, such as the project being archived. |
+| 415 | Unsupported Media Type | The request does not use the supported JSON content type. |
+| 422 | Unprocessable Entity | The request is valid JSON, but the supplied values violate business rules, such as assigning a user who is not a project member. |
+| 429 | Too Many Requests | The user has exceeded the allowed number of API requests. |
+| 500 | Internal Server Error | An unexpected server error occurred. |
+| 503 | Service Unavailable | The API service is temporarily unavailable. |
+
+### 7. Example Successful Response (JSON)
+
+When the task is created successfully, the API returns HTTP status code **201 Created**.
+
+Example response:
+
+```json
+{
+  "success": true,
+  "message": "Task created successfully",
+  "data": {
+    "taskId": "660e8400-e29b-41d4-a716-446655440111",
+    "projectId": "770e8400-e29b-41d4-a716-446655440222",
+    "title": "Complete Technical Writing Assignment",
+    "description": "Prepare and submit the technical writing exercises.",
+    "assigneeId": "550e8400-e29b-41d4-a716-446655440000",
+    "dueDate": "2026-12-20",
+    "priority": "high",
+    "status": "pending",
+    "createdAt": "2026-12-14T08:30:00Z"
+  }
+}
+```
+
+### 8. Error Response Example
+
+If the user does not provide a task title, the API may return HTTP status code 400.
+
+Example:
+
+```json
+{
+  "success": false,
+  "message": "Validation failed",
+  "errors": [
+    {
+      "field": "title",
+      "message": "Task title is required."
+    }
+  ]
+}
+```
+
+### 9. Security Considerations
+
+1. Users must authenticate before creating tasks.
+2. Access tokens must be sent through the Authorization header.
+3. Only authorized users should create tasks in a project.
+4. The API should validate all submitted information.
+5. Sensitive user information should not be exposed in API responses.
+
+### 10. Conclusion
+
+The Create a New Task API provides a simple way for authenticated users to add tasks to projects. It accepts task information through a POST request, validates the submitted data, and returns a successful response when the task is created. Proper authentication, validation, and error handling help make the API secure and reliable.
